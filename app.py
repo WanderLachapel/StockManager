@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 import sqlite3
+import math
 
 app = Flask(__name__)
 app.secret_key = "stockmanager"
@@ -70,17 +71,30 @@ def index():
 
 @app.route("/registrar", methods=["POST"])
 def registrar():
-    nombre = request.form["nombre"].strip()
+    nombre = request.form.get("nombre", "").strip()
+
+    if not nombre:
+        flash("El nombre del producto es obligatorio.", "error")
+        return redirect(url_for("index"))
 
     try:
-        precio = float(request.form["precio"])
-        cantidad = int(request.form["cantidad"])
+        precio = float(request.form.get("precio", ""))
 
-        if not nombre or precio < 0 or cantidad < 0:
+        if not math.isfinite(precio) or precio < 0:
             raise ValueError
 
     except ValueError:
-        flash("Los datos ingresados no son validos.")
+        flash("El precio debe ser un numero valido mayor o igual a cero.", "error")
+        return redirect(url_for("index"))
+
+    try:
+        cantidad = int(request.form.get("cantidad", ""))
+
+        if cantidad < 0 or cantidad > 9223372036854775807:
+            raise ValueError
+
+    except ValueError:
+        flash("La cantidad debe ser un numero entero valido mayor o igual a cero.", "error")
         return redirect(url_for("index"))
 
     conexion = conectar()
@@ -91,7 +105,7 @@ def registrar():
     conexion.commit()
     conexion.close()
 
-    flash("Producto registrado correctamente.")
+    flash("Producto registrado correctamente.", "exito")
     return redirect(url_for("index"))
 
 
@@ -105,21 +119,26 @@ def editar(id):
 
     if producto is None:
         conexion.close()
-        flash("Producto no encontrado.")
+        flash("Producto no encontrado.", "error")
         return redirect(url_for("index"))
 
     if request.method == "POST":
-        nombre = request.form["nombre"].strip()
+        nombre = request.form.get("nombre", "").strip()
+
+        if not nombre:
+            conexion.close()
+            flash("El nombre del producto es obligatorio.", "error")
+            return redirect(url_for("editar", id=id))
 
         try:
-            precio = float(request.form["precio"])
+            precio = float(request.form.get("precio", ""))
 
-            if not nombre or precio < 0:
+            if not math.isfinite(precio) or precio < 0:
                 raise ValueError
 
         except ValueError:
             conexion.close()
-            flash("Los datos ingresados no son validos.")
+            flash("El precio debe ser un numero valido mayor o igual a cero.", "error")
             return redirect(url_for("editar", id=id))
 
         conexion.execute(
@@ -129,7 +148,7 @@ def editar(id):
         conexion.commit()
         conexion.close()
 
-        flash("Producto actualizado correctamente.")
+        flash("Producto actualizado correctamente.", "exito")
         return redirect(url_for("index"))
 
     conexion.close()
@@ -149,9 +168,9 @@ def eliminar(id):
     conexion.close()
 
     if eliminado:
-        flash("Producto eliminado correctamente.")
+        flash("Producto eliminado correctamente.", "exito")
     else:
-        flash("Producto no encontrado.")
+        flash("Producto no encontrado.", "error")
 
     return redirect(url_for("index"))
 
@@ -166,29 +185,35 @@ def entrada(id):
 
     if producto is None:
         conexion.close()
-        flash("Producto no encontrado.")
+        flash("Producto no encontrado.", "error")
         return redirect(url_for("index"))
 
     if request.method == "POST":
         try:
-            cantidad = int(request.form["cantidad"])
+            cantidad = int(request.form.get("cantidad", ""))
 
-            if cantidad <= 0:
+            if cantidad <= 0 or cantidad > 9223372036854775807:
                 raise ValueError
 
         except ValueError:
             conexion.close()
-            flash("La cantidad debe ser un numero entero mayor que cero.")
+            flash("La cantidad debe ser un numero entero valido mayor que cero.", "error")
             return redirect(url_for("entrada", id=id))
 
-        conexion.execute(
-            "UPDATE productos SET cantidad = cantidad + ? WHERE id = ?",
-            (cantidad, id)
+        resultado = conexion.execute(
+            "UPDATE productos SET cantidad = cantidad + ? WHERE id = ? AND cantidad <= ?",
+            (cantidad, id, 9223372036854775807 - cantidad)
         )
+
+        if resultado.rowcount == 0:
+            conexion.close()
+            flash("No se puede registrar esa cantidad de unidades.", "error")
+            return redirect(url_for("entrada", id=id))
+
         conexion.commit()
         conexion.close()
 
-        flash("Entrada de inventario registrada correctamente.")
+        flash("Entrada de inventario registrada correctamente.", "exito")
         return redirect(url_for("index"))
 
     conexion.close()
@@ -205,19 +230,19 @@ def salida(id):
 
     if producto is None:
         conexion.close()
-        flash("Producto no encontrado.")
+        flash("Producto no encontrado.", "error")
         return redirect(url_for("index"))
 
     if request.method == "POST":
         try:
-            cantidad = int(request.form["cantidad"])
+            cantidad = int(request.form.get("cantidad", ""))
 
-            if cantidad <= 0:
+            if cantidad <= 0 or cantidad > 9223372036854775807:
                 raise ValueError
 
         except ValueError:
             conexion.close()
-            flash("La cantidad debe ser un numero entero mayor que cero.")
+            flash("La cantidad debe ser un numero entero valido mayor que cero.", "error")
             return redirect(url_for("salida", id=id))
 
         resultado = conexion.execute(
@@ -227,13 +252,13 @@ def salida(id):
 
         if resultado.rowcount == 0:
             conexion.close()
-            flash("No hay suficiente cantidad disponible.")
+            flash("No hay suficiente cantidad disponible.", "error")
             return redirect(url_for("salida", id=id))
 
         conexion.commit()
         conexion.close()
 
-        flash("Salida de inventario registrada correctamente.")
+        flash("Salida de inventario registrada correctamente.", "exito")
         return redirect(url_for("index"))
 
     conexion.close()

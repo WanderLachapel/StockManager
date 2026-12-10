@@ -81,6 +81,18 @@ button:hover {
     border-radius: 4px;
 }
 
+.mensaje.exito {
+    background-color: #e6f4ea;
+    color: #27864b;
+    border: 1px solid #27864b;
+}
+
+.mensaje.error {
+    background-color: #fde8e7;
+    color: #a93226;
+    border: 1px solid #c0392b;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
