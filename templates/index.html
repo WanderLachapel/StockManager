@@ -65,6 +65,11 @@
                         <td>{{ producto.cantidad }}</td>
                         <td>
                             <div class="acciones">
+                                <a class="entrada"
+                                   href="{{ url_for('entrada', id=producto.id) }}">
+                                    Entrada
+                                </a>
+
                                 <a class="editar"
                                    href="{{ url_for('editar', id=producto.id) }}">
                                     Editar

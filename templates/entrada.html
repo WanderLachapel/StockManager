@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrada de inventario - StockManager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>StockManager</h1>
+        <p>Sistema de gestión de inventario</p>
+    </header>
+
+    <main>
+        {% for mensaje in get_flashed_messages() %}
+            <div class="mensaje">{{ mensaje }}</div>
+        {% endfor %}
+
+        <section>
+            <h2>Registrar entrada de inventario</h2>
+
+            <p><strong>Producto:</strong> {{ producto.nombre }}</p>
+            <p><strong>Cantidad actual:</strong> {{ producto.cantidad }}</p>
+
+            <form method="POST">
+                <label>Cantidad recibida</label>
+                <input type="number" name="cantidad" min="1" step="1" required>
+
+                <button type="submit">Registrar entrada</button>
+            </form>
+
+            <a class="volver" href="{{ url_for('index') }}">Cancelar y volver</a>
+        </section>
+    </main>
+
+</body>
+</html>

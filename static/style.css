@@ -142,6 +142,7 @@ a {
 .acciones {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
@@ -157,4 +158,16 @@ a {
 
 .eliminar:hover {
     background-color: #a93226;
+}
+
+.entrada {
+    display: inline-block;
+    background-color: #27864b;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 4px;
+}
+
+.entrada:hover {
+    background-color: #1e6b3b;
 }

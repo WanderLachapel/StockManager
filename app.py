@@ -136,6 +136,45 @@ def eliminar(id):
     return redirect(url_for("index"))
 
 
+@app.route("/entrada/<int:id>", methods=["GET", "POST"])
+def entrada(id):
+    conexion = conectar()
+
+    producto = conexion.execute(
+        "SELECT * FROM productos WHERE id = ?", (id,)
+    ).fetchone()
+
+    if producto is None:
+        conexion.close()
+        flash("Producto no encontrado.")
+        return redirect(url_for("index"))
+
+    if request.method == "POST":
+        try:
+            cantidad = int(request.form["cantidad"])
+
+            if cantidad <= 0:
+                raise ValueError
+
+        except ValueError:
+            conexion.close()
+            flash("La cantidad debe ser un numero entero mayor que cero.")
+            return redirect(url_for("entrada", id=id))
+
+        conexion.execute(
+            "UPDATE productos SET cantidad = cantidad + ? WHERE id = ?",
+            (cantidad, id)
+        )
+        conexion.commit()
+        conexion.close()
+
+        flash("Entrada de inventario registrada correctamente.")
+        return redirect(url_for("index"))
+
+    conexion.close()
+    return render_template("entrada.html", producto=producto)
+
+
 if __name__ == "__main__":
     crear_tabla()
     app.run(debug=True)
