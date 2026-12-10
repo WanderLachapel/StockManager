@@ -107,3 +107,18 @@ footer {
     padding: 12px;
     border-radius: 4px;
 }
+
+.buscador {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.buscador input {
+    flex: 1;
+}
+
+.buscador a {
+    color: #2878b5;
+    text-decoration: none;
+}

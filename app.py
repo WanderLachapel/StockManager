@@ -30,13 +30,26 @@ def inicializar_db():
 
 @app.route("/")
 def inicio():
+    busqueda = request.args.get("busqueda", "").strip()
     conexion = conectar_db()
-    productos = conexion.execute(
-        "SELECT * FROM productos"
-    ).fetchall()
+
+    if busqueda:
+        productos = conexion.execute(
+            "SELECT * FROM productos WHERE nombre LIKE ?",
+            ("%" + busqueda + "%",)
+        ).fetchall()
+    else:
+        productos = conexion.execute(
+            "SELECT * FROM productos"
+        ).fetchall()
+
     conexion.close()
 
-    return render_template("index.html", productos=productos)
+    return render_template(
+        "index.html",
+        productos=productos,
+        busqueda=busqueda
+    )
 
 
 @app.route("/registrar", methods=["POST"])

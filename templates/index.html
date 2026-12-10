@@ -14,9 +14,11 @@
     </header>
 
     <main>
+
         {% for mensaje in get_flashed_messages() %}
-    <p class="mensaje">{{ mensaje }}</p>
-{% endfor %}
+            <p class="mensaje">{{ mensaje }}</p>
+        {% endfor %}
+
         <section>
             <h2>Registrar producto</h2>
 
@@ -37,6 +39,14 @@
         <section>
             <h2>Productos registrados</h2>
 
+            <form action="/" method="GET" class="buscador">
+                <input type="text" name="busqueda"
+                       placeholder="Buscar producto por nombre"
+                       value="{{ busqueda }}">
+                <button type="submit">Buscar</button>
+                <a href="/">Ver todos</a>
+            </form>
+
             <table>
                 <thead>
                     <tr>
@@ -56,7 +66,13 @@
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="4">No hay productos registrados.</td>
+                        <td colspan="4">
+                            {% if busqueda %}
+                                No se encontraron productos.
+                            {% else %}
+                                No hay productos registrados.
+                            {% endif %}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
