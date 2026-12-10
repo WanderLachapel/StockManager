@@ -235,3 +235,41 @@ a {
     margin-bottom: 15px;
     border-radius: 4px;
 }
+
+.resumen-inventario {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.tarjeta-resumen {
+    flex: 1;
+    min-width: 200px;
+    background-color: #f0f2f5;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 20px;
+    text-align: center;
+}
+
+.tarjeta-resumen h3 {
+    color: #22384d;
+    font-size: 16px;
+    margin: 0 0 12px;
+}
+
+.tarjeta-resumen p {
+    color: #22384d;
+    font-size: 26px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.valor-inventario {
+    background-color: #e6f4ea;
+    border-color: #27864b;
+}
+
+.valor-inventario p {
+    color: #27864b;
+}

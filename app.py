@@ -58,6 +58,14 @@ def index():
             "SELECT * FROM productos"
         ).fetchall()
 
+    resumen = conexion.execute("""
+        SELECT
+            COALESCE(SUM(precio * cantidad), 0) AS valor_total,
+            COUNT(*) AS total_productos,
+            COALESCE(SUM(CAST(cantidad AS REAL)), 0) AS total_unidades
+        FROM productos
+    """).fetchone()
+
     conexion.close()
 
     return render_template(
@@ -65,7 +73,10 @@ def index():
         productos=productos,
         busqueda=busqueda,
         bajo_stock=bajo_stock,
-        limite_bajo_stock=LIMITE_BAJO_STOCK
+        limite_bajo_stock=LIMITE_BAJO_STOCK,
+        valor_total=resumen["valor_total"],
+        total_productos=resumen["total_productos"],
+        total_unidades=int(resumen["total_unidades"])
     )
 
 

@@ -19,6 +19,27 @@
         {% endfor %}
 
         <section>
+            <h2>Resumen del inventario</h2>
+
+            <div class="resumen-inventario">
+                <div class="tarjeta-resumen">
+                    <h3>Productos registrados</h3>
+                    <p>{{ total_productos }}</p>
+                </div>
+
+                <div class="tarjeta-resumen">
+                    <h3>Unidades disponibles</h3>
+                    <p>{{ total_unidades }}</p>
+                </div>
+
+                <div class="tarjeta-resumen valor-inventario">
+                    <h3>Valor total del inventario</h3>
+                    <p>RD$ {{ "{:,.2f}".format(valor_total) }}</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
             <h2>Registrar producto</h2>
 
             <form action="{{ url_for('registrar') }}" method="POST">
