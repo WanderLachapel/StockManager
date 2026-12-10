@@ -4,6 +4,8 @@ import sqlite3
 app = Flask(__name__)
 app.secret_key = "stockmanager"
 
+LIMITE_BAJO_STOCK = 5
+
 
 def conectar():
     conexion = sqlite3.connect("inventario.db")
@@ -28,13 +30,28 @@ def crear_tabla():
 @app.route("/")
 def index():
     busqueda = request.args.get("busqueda", "")
+    bajo_stock = request.args.get("bajo_stock", "") == "1"
+
     conexion = conectar()
 
-    if busqueda:
+    if bajo_stock and busqueda:
+        productos = conexion.execute(
+            "SELECT * FROM productos WHERE cantidad <= ? AND nombre LIKE ?",
+            (LIMITE_BAJO_STOCK, "%" + busqueda + "%")
+        ).fetchall()
+
+    elif bajo_stock:
+        productos = conexion.execute(
+            "SELECT * FROM productos WHERE cantidad <= ?",
+            (LIMITE_BAJO_STOCK,)
+        ).fetchall()
+
+    elif busqueda:
         productos = conexion.execute(
             "SELECT * FROM productos WHERE nombre LIKE ?",
             ("%" + busqueda + "%",)
         ).fetchall()
+
     else:
         productos = conexion.execute(
             "SELECT * FROM productos"
@@ -43,7 +60,11 @@ def index():
     conexion.close()
 
     return render_template(
-        "index.html", productos=productos, busqueda=busqueda
+        "index.html",
+        productos=productos,
+        busqueda=busqueda,
+        bajo_stock=bajo_stock,
+        limite_bajo_stock=LIMITE_BAJO_STOCK
     )
 
 

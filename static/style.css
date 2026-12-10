@@ -182,3 +182,44 @@ a {
 .salida:hover {
     background-color: #634196;
 }
+
+.filtro-stock {
+    display: inline-block;
+    background-color: #c0392b;
+    color: white;
+    padding: 12px;
+    border-radius: 4px;
+}
+
+.filtro-stock:hover {
+    background-color: #a93226;
+}
+
+.stock-bajo {
+    display: inline-block;
+    background-color: #fde8e7;
+    color: #c0392b;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.stock-normal {
+    display: inline-block;
+    background-color: #e6f4ea;
+    color: #27864b;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.alerta-stock {
+    background-color: #fde8e7;
+    color: #a93226;
+    border: 1px solid #c0392b;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+}

@@ -41,9 +41,26 @@
             <form class="busqueda" method="GET" action="{{ url_for('index') }}">
                 <input type="text" name="busqueda"
                        placeholder="Buscar por nombre" value="{{ busqueda }}">
+
+                {% if bajo_stock %}
+                    <input type="hidden" name="bajo_stock" value="1">
+                {% endif %}
+
                 <button type="submit">Buscar</button>
+
+                <a class="filtro-stock"
+                   href="{{ url_for('index', bajo_stock=1, busqueda=busqueda) }}">
+                    Bajo stock
+                </a>
+
                 <a href="{{ url_for('index') }}">Ver todos</a>
             </form>
+
+            {% if bajo_stock %}
+                <div class="alerta-stock">
+                    Mostrando productos con {{ limite_bajo_stock }} unidades o menos.
+                </div>
+            {% endif %}
 
             <table>
                 <thead>
@@ -52,6 +69,7 @@
                         <th>Nombre</th>
                         <th>Precio</th>
                         <th>Cantidad</th>
+                        <th>Estado</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
@@ -62,6 +80,15 @@
                         <td>{{ producto.nombre }}</td>
                         <td>RD$ {{ "%.2f"|format(producto.precio) }}</td>
                         <td>{{ producto.cantidad }}</td>
+
+                        <td>
+                            {% if producto.cantidad <= limite_bajo_stock %}
+                                <span class="stock-bajo">Bajo stock</span>
+                            {% else %}
+                                <span class="stock-normal">Stock normal</span>
+                            {% endif %}
+                        </td>
+
                         <td>
                             <div class="acciones">
                                 <a class="entrada"
@@ -91,7 +118,7 @@
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="5">No se encontraron productos.</td>
+                        <td colspan="6">No se encontraron productos.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
