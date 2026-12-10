@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -68,6 +67,11 @@
                                 <a class="entrada"
                                    href="{{ url_for('entrada', id=producto.id) }}">
                                     Entrada
+                                </a>
+
+                                <a class="salida"
+                                   href="{{ url_for('salida', id=producto.id) }}">
+                                    Salida
                                 </a>
 
                                 <a class="editar"

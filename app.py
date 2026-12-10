@@ -1,4 +1,3 @@
-
 from flask import Flask, render_template, request, redirect, url_for, flash
 import sqlite3
 
@@ -173,6 +172,51 @@ def entrada(id):
 
     conexion.close()
     return render_template("entrada.html", producto=producto)
+
+
+@app.route("/salida/<int:id>", methods=["GET", "POST"])
+def salida(id):
+    conexion = conectar()
+
+    producto = conexion.execute(
+        "SELECT * FROM productos WHERE id = ?", (id,)
+    ).fetchone()
+
+    if producto is None:
+        conexion.close()
+        flash("Producto no encontrado.")
+        return redirect(url_for("index"))
+
+    if request.method == "POST":
+        try:
+            cantidad = int(request.form["cantidad"])
+
+            if cantidad <= 0:
+                raise ValueError
+
+        except ValueError:
+            conexion.close()
+            flash("La cantidad debe ser un numero entero mayor que cero.")
+            return redirect(url_for("salida", id=id))
+
+        resultado = conexion.execute(
+            "UPDATE productos SET cantidad = cantidad - ? WHERE id = ? AND cantidad >= ?",
+            (cantidad, id, cantidad)
+        )
+
+        if resultado.rowcount == 0:
+            conexion.close()
+            flash("No hay suficiente cantidad disponible.")
+            return redirect(url_for("salida", id=id))
+
+        conexion.commit()
+        conexion.close()
+
+        flash("Salida de inventario registrada correctamente.")
+        return redirect(url_for("index"))
+
+    conexion.close()
+    return render_template("salida.html", producto=producto)
 
 
 if __name__ == "__main__":
