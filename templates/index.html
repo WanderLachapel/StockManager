@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -14,20 +15,19 @@
     </header>
 
     <main>
-
         {% for mensaje in get_flashed_messages() %}
-            <p class="mensaje">{{ mensaje }}</p>
+            <div class="mensaje">{{ mensaje }}</div>
         {% endfor %}
 
         <section>
             <h2>Registrar producto</h2>
 
-            <form action="/registrar" method="POST">
+            <form action="{{ url_for('registrar') }}" method="POST">
                 <label>Nombre del producto</label>
                 <input type="text" name="nombre" required>
 
                 <label>Precio (RD$)</label>
-                <input type="number" name="precio" min="0" step="0.01" required>
+                <input type="number" name="precio" step="0.01" min="0" required>
 
                 <label>Cantidad</label>
                 <input type="number" name="cantidad" min="0" required>
@@ -39,12 +39,11 @@
         <section>
             <h2>Productos registrados</h2>
 
-            <form action="/" method="GET" class="buscador">
+            <form class="busqueda" method="GET" action="{{ url_for('index') }}">
                 <input type="text" name="busqueda"
-                       placeholder="Buscar producto por nombre"
-                       value="{{ busqueda }}">
+                       placeholder="Buscar por nombre" value="{{ busqueda }}">
                 <button type="submit">Buscar</button>
-                <a href="/">Ver todos</a>
+                <a href="{{ url_for('index') }}">Ver todos</a>
             </form>
 
             <table>
@@ -54,6 +53,7 @@
                         <th>Nombre</th>
                         <th>Precio</th>
                         <th>Cantidad</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -63,26 +63,21 @@
                         <td>{{ producto.nombre }}</td>
                         <td>RD$ {{ "%.2f"|format(producto.precio) }}</td>
                         <td>{{ producto.cantidad }}</td>
+                        <td>
+                            <a class="editar" href="{{ url_for('editar', id=producto.id) }}">
+                                Editar
+                            </a>
+                        </td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="4">
-                            {% if busqueda %}
-                                No se encontraron productos.
-                            {% else %}
-                                No hay productos registrados.
-                            {% endif %}
-                        </td>
+                        <td colspan="5">No se encontraron productos.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </section>
     </main>
-
-    <footer>
-        <p>StockManager v1.0 - Wander Lachapel</p>
-    </footer>
 
 </body>
 </html>

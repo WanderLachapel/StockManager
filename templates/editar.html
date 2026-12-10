@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar producto - StockManager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>StockManager</h1>
+        <p>Sistema de gestión de inventario</p>
+    </header>
+
+    <main>
+        {% for mensaje in get_flashed_messages() %}
+            <div class="mensaje">{{ mensaje }}</div>
+        {% endfor %}
+
+        <section>
+            <h2>Editar producto</h2>
+
+            <form method="POST">
+                <label>Nombre del producto</label>
+                <input type="text" name="nombre"
+                       value="{{ producto.nombre }}" required>
+
+                <label>Precio (RD$)</label>
+                <input type="number" name="precio" step="0.01"
+                       min="0" value="{{ producto.precio }}" required>
+
+                <button type="submit">Guardar cambios</button>
+            </form>
+
+            <a class="volver" href="{{ url_for('index') }}">Cancelar y volver</a>
+        </section>
+    </main>
+
+</body>
+</html>

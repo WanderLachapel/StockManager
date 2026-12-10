@@ -1,19 +1,20 @@
+
 * {
     box-sizing: border-box;
 }
 
 body {
-    font-family: Arial, sans-serif;
     margin: 0;
-    background-color: #f2f4f7;
+    font-family: Arial, sans-serif;
+    background-color: #f0f2f5;
     color: #333;
 }
 
 header {
-    background-color: #243b53;
+    background-color: #22384d;
     color: white;
-    padding: 25px;
     text-align: center;
+    padding: 25px;
 }
 
 header h1 {
@@ -27,7 +28,7 @@ header p {
 main {
     max-width: 1100px;
     margin: 30px auto;
-    padding: 0 20px;
+    padding: 0 15px;
 }
 
 section {
@@ -39,39 +40,46 @@ section {
 }
 
 h2 {
+    color: #22384d;
     margin-top: 0;
-    color: #243b53;
-}
-
-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
 }
 
 label {
+    display: block;
     font-weight: bold;
+    margin-bottom: 8px;
 }
 
 input {
-    padding: 10px;
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
     border: 1px solid #ccc;
     border-radius: 4px;
-    font-size: 15px;
+    font-size: 16px;
 }
 
 button {
-    background-color: #2878b5;
-    color: white;
+    width: 100%;
     padding: 12px;
+    background-color: #2874a6;
+    color: white;
     border: none;
     border-radius: 4px;
     cursor: pointer;
-    font-size: 15px;
+    font-size: 16px;
 }
 
 button:hover {
-    background-color: #1d5d90;
+    background-color: #1e5b85;
+}
+
+.mensaje {
+    padding: 12px;
+    margin-bottom: 15px;
+    background-color: #e6f0f7;
+    border: 1px solid #2874a6;
+    border-radius: 4px;
 }
 
 table {
@@ -79,46 +87,54 @@ table {
     border-collapse: collapse;
 }
 
-th, td {
-    padding: 12px;
-    border-bottom: 1px solid #ddd;
+th {
+    background-color: #22384d;
+    color: white;
     text-align: left;
 }
 
-th {
-    background-color: #243b53;
-    color: white;
-}
-
-tr:hover {
-    background-color: #f5f5f5;
-}
-
-footer {
-    text-align: center;
-    padding: 15px;
-    color: #666;
-    font-size: 14px;
-}
-
-.mensaje {
-    background-color: #e8f0f7;
-    border: 1px solid #2878b5;
+th, td {
     padding: 12px;
-    border-radius: 4px;
+    border-bottom: 1px solid #ddd;
 }
 
-.buscador {
-    flex-direction: row;
+.busqueda {
+    display: flex;
     align-items: center;
+    gap: 10px;
     margin-bottom: 20px;
 }
 
-.buscador input {
-    flex: 1;
+.busqueda input {
+    margin: 0;
 }
 
-.buscador a {
-    color: #2878b5;
+.busqueda button {
+    width: auto;
+}
+
+a {
+    color: #2874a6;
     text-decoration: none;
+}
+
+.busqueda a {
+    white-space: nowrap;
+}
+
+.editar {
+    display: inline-block;
+    background-color: #e5a329;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 4px;
+}
+
+.editar:hover {
+    background-color: #c58a20;
+}
+
+.volver {
+    display: inline-block;
+    margin-top: 15px;
 }

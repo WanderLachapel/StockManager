@@ -1,27 +1,25 @@
+
 from flask import Flask, render_template, request, redirect, url_for, flash
 import sqlite3
-import math
 
 app = Flask(__name__)
-app.secret_key = "stockmanager-local"
-
-DATABASE = "inventario.db"
+app.secret_key = "stockmanager"
 
 
-def conectar_db():
-    conexion = sqlite3.connect(DATABASE)
+def conectar():
+    conexion = sqlite3.connect("inventario.db")
     conexion.row_factory = sqlite3.Row
     return conexion
 
 
-def inicializar_db():
-    conexion = conectar_db()
+def crear_tabla():
+    conexion = conectar()
     conexion.execute("""
         CREATE TABLE IF NOT EXISTS productos (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             nombre TEXT NOT NULL,
-            precio REAL NOT NULL CHECK(precio >= 0),
-            cantidad INTEGER NOT NULL CHECK(cantidad >= 0)
+            precio REAL NOT NULL,
+            cantidad INTEGER NOT NULL
         )
     """)
     conexion.commit()
@@ -29,9 +27,9 @@ def inicializar_db():
 
 
 @app.route("/")
-def inicio():
-    busqueda = request.args.get("busqueda", "").strip()
-    conexion = conectar_db()
+def index():
+    busqueda = request.args.get("busqueda", "")
+    conexion = conectar()
 
     if busqueda:
         productos = conexion.execute(
@@ -46,28 +44,26 @@ def inicio():
     conexion.close()
 
     return render_template(
-        "index.html",
-        productos=productos,
-        busqueda=busqueda
+        "index.html", productos=productos, busqueda=busqueda
     )
 
 
 @app.route("/registrar", methods=["POST"])
 def registrar():
-    nombre = request.form.get("nombre", "").strip()
+    nombre = request.form["nombre"].strip()
 
     try:
         precio = float(request.form["precio"])
         cantidad = int(request.form["cantidad"])
-    except (ValueError, KeyError):
-        flash("Los datos ingresados no son válidos.")
-        return redirect(url_for("inicio"))
 
-    if not nombre or not math.isfinite(precio) or precio < 0 or cantidad < 0:
-        flash("Verifique los datos del producto.")
-        return redirect(url_for("inicio"))
+        if not nombre or precio < 0 or cantidad < 0:
+            raise ValueError
 
-    conexion = conectar_db()
+    except ValueError:
+        flash("Los datos ingresados no son validos.")
+        return redirect(url_for("index"))
+
+    conexion = conectar()
     conexion.execute(
         "INSERT INTO productos (nombre, precio, cantidad) VALUES (?, ?, ?)",
         (nombre, precio, cantidad)
@@ -76,9 +72,50 @@ def registrar():
     conexion.close()
 
     flash("Producto registrado correctamente.")
-    return redirect(url_for("inicio"))
+    return redirect(url_for("index"))
+
+
+@app.route("/editar/<int:id>", methods=["GET", "POST"])
+def editar(id):
+    conexion = conectar()
+
+    producto = conexion.execute(
+        "SELECT * FROM productos WHERE id = ?", (id,)
+    ).fetchone()
+
+    if producto is None:
+        conexion.close()
+        flash("Producto no encontrado.")
+        return redirect(url_for("index"))
+
+    if request.method == "POST":
+        nombre = request.form["nombre"].strip()
+
+        try:
+            precio = float(request.form["precio"])
+
+            if not nombre or precio < 0:
+                raise ValueError
+
+        except ValueError:
+            conexion.close()
+            flash("Los datos ingresados no son validos.")
+            return redirect(url_for("editar", id=id))
+
+        conexion.execute(
+            "UPDATE productos SET nombre = ?, precio = ? WHERE id = ?",
+            (nombre, precio, id)
+        )
+        conexion.commit()
+        conexion.close()
+
+        flash("Producto actualizado correctamente.")
+        return redirect(url_for("index"))
+
+    conexion.close()
+    return render_template("editar.html", producto=producto)
 
 
 if __name__ == "__main__":
-    inicializar_db()
+    crear_tabla()
     app.run(debug=True)
