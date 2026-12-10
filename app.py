@@ -116,6 +116,26 @@ def editar(id):
     return render_template("editar.html", producto=producto)
 
 
+@app.route("/eliminar/<int:id>", methods=["POST"])
+def eliminar(id):
+    conexion = conectar()
+
+    resultado = conexion.execute(
+        "DELETE FROM productos WHERE id = ?", (id,)
+    )
+
+    conexion.commit()
+    eliminado = resultado.rowcount
+    conexion.close()
+
+    if eliminado:
+        flash("Producto eliminado correctamente.")
+    else:
+        flash("Producto no encontrado.")
+
+    return redirect(url_for("index"))
+
+
 if __name__ == "__main__":
     crear_tabla()
     app.run(debug=True)
